@@ -99,6 +99,8 @@ flowchart LR
 매칭 기준(기술 가중치·직무 키워드·관심 회사·경력 상한)의 예시값은 `src/main/resources/application.yml`의 `jobradar.profile`에 있다. 내 실제 기준은 `config/profile.example.yml`을 `config/profile.yml`로 복사해 고친다 (git에 올라가지 않음, compose가 컨테이너에 읽기 전용으로 붙임).
 
 ## 배포
+AWS Lightsail 단계별 안내는 [docs/DEPLOY.md](docs/DEPLOY.md) (생성 시 붙여 넣는 [launch script](deploy/lightsail-launch.sh) 포함).
+
 서버 한 대 + Docker Compose (앱 + PostgreSQL):
 ```bash
 cp .env.example .env   # 비밀번호·키 채우기
