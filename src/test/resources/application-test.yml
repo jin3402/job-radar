@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:jobradar;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+jobradar:
+  admin.password: test
+  collect:
+    cron: "-"
+    run-on-startup: false
+    enabled-sources: [fake]

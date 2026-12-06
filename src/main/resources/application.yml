@@ -1,0 +1,92 @@
+spring:
+  application.name: job-radar
+  # 내 실제 매칭 기준(관심 회사, 경력 상한 등)은 저장소에 올리지 않는 config/profile.yml에 둔다.
+  # 형식은 config/profile.example.yml 참고. 없으면 아래 jobradar.profile 예시값으로 돈다.
+  config.import: optional:file:./config/profile.yml
+  threads.virtual.enabled: true
+  datasource:
+    # 로컬 기본값: 파일 H2 (PostgreSQL 호환 모드). 운영은 prod 프로필에서 PostgreSQL로 바꾼다.
+    url: jdbc:h2:file:./data/jobradar;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  jpa:
+    open-in-view: false
+    hibernate.ddl-auto: validate
+  flyway.enabled: true
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+
+management.endpoints.web.exposure.include: health
+
+jobradar:
+  admin:
+    username: ${JOBRADAR_ADMIN_USERNAME:admin}
+    password: ${JOBRADAR_ADMIN_PASSWORD:}
+  collect:
+    cron: "0 0 8 * * *"          # 매일 08:00 KST
+    run-on-startup: true
+    since-days: 2
+    limit-per-source: 100
+    default-delay: 1500ms
+    jumpit-max-pages: 10
+    active-days: 14
+    saramin-access-key: ${SARAMIN_ACCESS_KEY:}
+    worknet-key: ${WORKNET_API_KEY:}
+    detail-limit-per-source: 40
+  alerts:
+    webhook-url: ${JOBRADAR_WEBHOOK_URL:}
+    dashboard-url: ${JOBRADAR_DASHBOARD_URL:}
+    inbox-dir: ${JOBRADAR_INBOX_DIR:}
+
+  # 매칭 기준 — 이력서·포폴(00_profile/기본정보.md) 기준.
+  # 이직할 때는 max-career-years, watch-companies만 바꾸면 그대로 쓸 수 있다.
+  profile:
+    name: 이진형
+    # 기술 → 숙련도 가중치 (상 1.0 / 중 0.7 / 써봄·학습 중 0.4). 점(.)이 들어간 키는 "[ ]"로 감싼다.
+    skills:
+      Python: 1.0
+      TypeScript: 1.0
+      JavaScript: 0.9
+      React: 1.0
+      FastAPI: 0.8
+      MySQL: 0.7
+      SQL: 0.7
+      Redis: 0.7
+      Docker: 0.7
+      WebSocket: 0.6
+      LLM: 0.8
+      RAG: 0.8
+      OpenAI: 0.8
+      Vercel: 0.6
+      Git: 0.7
+      Java: 0.5
+      Spring: 0.5
+      AWS: 0.4
+      Linux: 0.4
+      "[Node.js]": 0.4
+    aliases:
+      TypeScript: [TS, 타입스크립트]
+      JavaScript: [JS, 자바스크립트]
+      React: [React.js, ReactJS, 리액트]
+      Python: [파이썬]
+      Spring: [Spring Boot, SpringBoot, 스프링]
+      LLM: [생성형 AI, GenAI, ChatGPT, GPT]
+      Docker: [도커]
+      AWS: [Amazon Web Services]
+    role-keywords: [백엔드, 서버, 프론트, 풀스택, AI, LLM, FDE, Forward Deployed, 데이터, 인프라, 클라우드, DevOps, 전산, 보안, 웹 개발, 웹개발, 개발자, 소프트웨어, SW, IT, 정보시스템, 시스템 엔지니어, 주니어, Backend, Frontend, Full Stack, Software, Engineer]
+    exclude-keywords: [영업, 텔레마케팅]
+    # 가고 싶은 회사 (공고 뜨면 +15점, ★ 표시) — 예시, 직접 바꾸세요
+    watch-companies: [토스, 네이버, 카카오]   # 예시. 내 목록은 config/profile.yml
+    max-career-years: 1
+    apply-threshold: 70
+    review-threshold: 45
+
+---
+spring:
+  config.activate.on-profile: prod
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}

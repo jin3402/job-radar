@@ -1,0 +1,39 @@
+# 서버 한 대에서: docker compose up -d   (.env 에 비밀값)
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: jobradar
+      POSTGRES_USER: jobradar
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD 필요}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobradar"]
+      interval: 10s
+      retries: 5
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DATABASE_URL: jdbc:postgresql://db:5432/jobradar
+      DATABASE_USERNAME: jobradar
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      JOBRADAR_ADMIN_PASSWORD: ${JOBRADAR_ADMIN_PASSWORD:?JOBRADAR_ADMIN_PASSWORD 필요}
+      SARAMIN_ACCESS_KEY: ${SARAMIN_ACCESS_KEY:-}
+      WORKNET_API_KEY: ${WORKNET_API_KEY:-}
+      JOBRADAR_WEBHOOK_URL: ${JOBRADAR_WEBHOOK_URL:-}
+      JOBRADAR_DASHBOARD_URL: ${JOBRADAR_DASHBOARD_URL:-}
+    volumes:
+      - ./config:/app/config:ro   # 내 매칭 기준 (config/profile.yml, 저장소에 없음)
+    ports:
+      - "127.0.0.1:8080:8080"     # 외부엔 Caddy(HTTPS)로만 연다
+
+volumes:
+  pgdata:

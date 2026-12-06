@@ -1,0 +1,10 @@
+.gradle/
+build/
+.idea/
+*.iml
+.env
+data/*.db-journal
+data/
+
+# 개인 매칭 기준
+config/profile.yml

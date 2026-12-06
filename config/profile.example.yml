@@ -1,0 +1,10 @@
+# cp config/profile.example.yml config/profile.yml 후 내 기준으로 바꾼다. profile.yml은 git에 올라가지 않는다.
+# 여기 적은 값이 application.yml의 jobradar.profile 예시값을 덮어쓴다.
+# (목록은 통째로 바뀌고, skills 같은 맵은 키 단위로 합쳐진다. 기술을 빼려면 가중치를 0으로.)
+jobradar:
+  profile:
+    watch-companies: [가고 싶은 회사1, 가고 싶은 회사2]
+    max-career-years: 1
+    exclude-keywords: [영업, 텔레마케팅]
+    skills:
+      Java: 0.8
