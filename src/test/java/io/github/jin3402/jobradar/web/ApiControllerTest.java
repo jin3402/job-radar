@@ -32,6 +32,7 @@ class ApiControllerTest {
     @Autowired MockMvc mvc;
     @Autowired PostingRepository postings;
     @Autowired Matcher matcher;
+    @Autowired java.time.Clock clock; // 앱과 같은 KST 시계 (CI는 UTC라 자정 근처에 날짜가 갈린다)
 
     long id;
 
@@ -40,8 +41,8 @@ class ApiControllerTest {
         postings.deleteAll();
         Posting p = new Posting("fake", "9", PostingKind.JOB, "https://example.com/9", "AI 백엔드 개발자", "토스씨엑스",
                 null, List.of("Python", "React"), List.of(), 0, 0, true, null, null, null, null);
-        MatchResult r = matcher.match(p, LocalDate.now());
-        id = postings.save(PostingEntity.firstSeen(r, LocalDate.now())).getId();
+        MatchResult r = matcher.match(p, LocalDate.now(clock));
+        id = postings.save(PostingEntity.firstSeen(r, LocalDate.now(clock))).getId();
     }
 
     @Test
